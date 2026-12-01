@@ -1,0 +1,10 @@
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+/data/
+/results/
+/PH2Dataset/
+/*.py
+*.pt
+*.joblib
+*.zip

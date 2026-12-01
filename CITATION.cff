@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this research code, please cite it using the metadata below."
+title: "Reliability ranking of gradient-based explanations for a dermoscopic image classifier using spatial features and audited interventions"
+type: software
+authors:
+  - family-names: Kinshakov
+    given-names: Eduard
+    orcid: "https://orcid.org/0000-0001-7116-7244"
+  - family-names: Parfenenko
+    given-names: Yuliia
+    orcid: "https://orcid.org/0000-0003-4377-5132"
+keywords:
+  - dermoscopy
+  - explainable AI
+  - selective prediction
+  - risk–coverage
