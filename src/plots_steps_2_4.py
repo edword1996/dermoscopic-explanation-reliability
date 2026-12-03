@@ -8,6 +8,30 @@ from explain import map_paths, gaussian_prior, top_masks
 
 MAIN=['Adaptive audited','Fixed + learned gate','Gaussian adaptive control',
       'Grad-CAM confidence','Probability-retention heuristic']
+POLICY_LABELS={'Adaptive audited': 'Adaptive',
+ 'Fixed + learned gate': 'Fixed candidate + learned threshold',
+ 'Gaussian adaptive control': 'Gaussian adaptive control',
+ 'Grad-CAM confidence': 'Grad-CAM confidence',
+ 'Probability-retention heuristic': 'Probability-preserving heuristic'}
+FEATURE_LABELS={'prior_overlap': 'Gaussian prior agreement (9)',
+ 'saliency_mass': 'Map mass in mask',
+ 'border_fraction': 'Border fraction',
+ 'compactness': 'Compactness',
+ 'map_entropy': 'Map entropy',
+ 'mean_delete_drop': 'Δp (delete)',
+ 'mean_keep_drop': 'Δp (keep)',
+ 'centroid_distance': 'Centroid distance',
+ 'margin': 'Probability margin',
+ 'confidence': 'Confidence',
+ 'entropy': 'Prediction entropy',
+ 'fraction': 'Area fraction q',
+ 'ig_residual_scaled': 'IG completeness error',
+ 'numerical_pass': 'IG numerically valid',
+ 'valid_map': 'Non-degenerate map',
+ 'method_0': 'Method: Grad-CAM',
+ 'method_1': 'Method: Grad-CAM++',
+ 'method_2': 'Method: IG',
+ 'method_3': 'Method: Gaussian'}
 COLORS=['#007c91','#e18727','#7e57a3','#349447','#b94661']
 plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'axes.spines.top':False,
                      'axes.spines.right':False,'pdf.fonttype':42,'figure.dpi':110})
@@ -34,9 +58,9 @@ def make_figures(state):
     fig,ax=plt.subplots(figsize=(8,5))
     for name,color in zip(MAIN,COLORS):
         z=curves[curves.policy==name];g=z.groupby('coverage').risk
-        mean=g.mean();sd=g.std();ax.plot(mean.index,mean,color=color,label=name)
+        mean=g.mean();sd=g.std();ax.plot(mean.index,mean,color=color,label=POLICY_LABELS.get(name,name))
         ax.fill_between(mean.index,mean-sd,mean+sd,color=color,alpha=.1)
-    ax.set(xlabel='Coverage',ylabel='Joint failure risk',ylim=(0,1),xlim=(0,1),title='ISIC 2017: risk–coverage (mean ± SD, five selector splits)')
+    ax.set(xlabel='Coverage',ylabel='Joint failure risk',ylim=(0,1),xlim=(0,1))
     ax.legend(fontsize=8,loc='lower right');ax.grid(alpha=.15);fig.tight_layout();save(fig,'02_risk_coverage')
 
     summary=pd.read_csv(R/'ranking_summary.csv');fig,axes=plt.subplots(1,3,figsize=(14,4.8))
@@ -75,12 +99,12 @@ def make_figures(state):
     fig.tight_layout();save(fig,'06_ig_completeness')
 
     imp=pd.read_csv(R/'selector_feature_importance.csv').sort_values('importance')
-    fig,axes=plt.subplots(1,2,figsize=(12,5.5));axes[0].barh(imp.feature,imp.importance,color=['#e18727' if x=='prior_overlap' else '#007c91' for x in imp.feature])
-    axes[0].set(title='Primary seed 17: impurity importance',xlabel='Importance (descriptive; correlated features)')
+    fig,axes=plt.subplots(1,2,figsize=(12,5.5));axes[0].barh(imp.feature.map(lambda x:FEATURE_LABELS.get(x,x)),imp.importance,color=['#e18727' if x=='prior_overlap' else '#007c91' for x in imp.feature])
+    axes[0].set(xlabel='Impurity importance')
     ablations=['Adaptive audited','Adaptive no prior_overlap','Adaptive no spatial','Adaptive no interventions','Adaptive includes Grad-CAM++']
     vals=[summary.loc[summary.policy==n,'aurc'] for n in ablations]
     axes[1].barh(range(5),[v.mean() for v in vals],xerr=[v.std() for v in vals],color=['#007c91','#349447','#e18727','#7e57a3','#b94661'])
-    axes[1].set(yticks=range(5),yticklabels=['Main','No prior_overlap only','No spatial (incl. prior_overlap)','No intervention features','Include Grad-CAM++'],xlabel='AURC ↓',title='Exploratory ISIC ablations');axes[1].set_xlim(0,1)
+    axes[1].set(yticks=range(5),yticklabels=['Main','Without feature (9)','Without spatial features','Without intervention features','With Grad-CAM++'],xlabel='AURC ↓');axes[1].set_xlim(0,1)
     fig.tight_layout();save(fig,'07_features_ablations')
 
     selected=pd.read_csv(R/'selected_test_predictions.csv')

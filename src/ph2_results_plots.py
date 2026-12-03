@@ -1,6 +1,6 @@
 """Aggregate PH2 results only; no source images or masks are redistributed."""
 from study_core import *
-from plots_steps_2_4 import plt,save,MAIN,COLORS
+from plots_steps_2_4 import plt,save,MAIN,COLORS,POLICY_LABELS
 from sklearn.metrics import roc_curve,confusion_matrix
 import ranking
 
@@ -16,10 +16,9 @@ def make_ph2_figures():
     fig,ax=plt.subplots(figsize=(8,5))
     for name,color in zip(MAIN,COLORS):
         z=curves[curves.policy==name].groupby('coverage').risk
-        mean=z.mean();sd=z.std();ax.plot(mean.index,mean,color=color,label=name)
+        mean=z.mean();sd=z.std();ax.plot(mean.index,mean,color=color,label=POLICY_LABELS.get(name,name))
         ax.fill_between(mean.index,mean-sd,mean+sd,color=color,alpha=.1)
-    ax.set(xlabel='Coverage',ylabel='Joint failure risk',xlim=(0,1),ylim=(0,1),
-           title='PH2: frozen ISIC selectors, no target-domain fitting')
+    ax.set(xlabel='Coverage',ylabel='Joint failure risk',xlim=(0,1),ylim=(0,1))
     ax.legend(fontsize=8);ax.grid(alpha=.15);fig.tight_layout();save(fig,'10_ph2_risk_coverage')
 
     old=pd.read_csv(R/'ranking_summary.csv');fig,axes=plt.subplots(1,3,figsize=(14,4.8))
